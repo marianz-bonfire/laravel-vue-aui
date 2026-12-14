@@ -1,19 +1,23 @@
 <template>
   <AppPage size="sm" :title="$t('label.security')" :crumbs="[{ label: $t('label.settings') }, { label: $t('label.security') }]">
-    <va-card :elevation="1" :padding="20" class="section">
-      <h4>Change your password</h4>
-      <p class="muted">You stay signed in on this device; every other session is signed out.</p>
+    <AppCard
+      class="section"
+      title="Change your password"
+      subtitle="You stay signed in on this device; every other session is signed out."
+    >
       <CrudForm :fields="passwordFields" :form="form" :errors="errors"/>
       <div class="actions">
         <va-button type="primary" :loading="saving" @click="changePassword">{{ $t('label.save_changes') }}</va-button>
       </div>
-    </va-card>
+    </AppCard>
 
-    <va-card :elevation="1" :padding="20" class="section">
-      <h4>{{ $t('label.recent_devices') }}</h4>
-      <p class="muted">Lost a device or noticed suspicious activity? Review where you are signed in and sign out remotely.</p>
+    <AppCard
+      class="section"
+      :title="$t('label.recent_devices')"
+      subtitle="Lost a device or noticed suspicious activity? Review where you are signed in and sign out remotely."
+    >
       <LinkButton icon-before="external-link-alt" :href="route('settings.devices')">View and manage recent devices</LinkButton>
-    </va-card>
+    </AppCard>
   </AppPage>
 </template>
 
@@ -67,10 +71,6 @@ export default {
 <style scoped>
 .section {
     margin-bottom: 16px;
-}
-
-.section h4 {
-    margin-top: 0;
 }
 
 .actions {

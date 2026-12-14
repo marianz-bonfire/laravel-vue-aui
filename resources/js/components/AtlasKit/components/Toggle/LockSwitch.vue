@@ -1,7 +1,8 @@
 <template>
-  <label :for="id">
+  <label :for="id" :disabled="disabled">
     <input
       :id="id"
+      :disabled="disabled"
       type="checkbox"
       :checked="value"
       @change="toggle"
@@ -77,8 +78,24 @@ input {
 }
 
 label {
+    position: relative;
     display: inline-block;
     padding: 2px;
+    margin: 0;
+    line-height: 0;
+    vertical-align: middle;
+}
+
+/* Content-box sizing as in AtlasKit (see Toggle.vue): the global border-box reset squashes the track. */
+.slide,
+.slide::before,
+.slide-inner {
+    box-sizing: content-box;
+}
+
+label[disabled] .slide {
+    cursor: not-allowed;
+    opacity: 0.6;
 }
 
 .slide {

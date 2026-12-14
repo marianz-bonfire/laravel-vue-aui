@@ -91,8 +91,20 @@ input {
 }
 
 label {
+    position: relative;
     display: inline-block;
     padding: 2px;
+    margin: 0;
+    line-height: 0;
+    vertical-align: middle;
+}
+
+/* The track is sized as content-box (32x16 + padding + border = 40x24, as in AtlasKit);
+   the app's global border-box reset would otherwise squash it to 8px. */
+.slide,
+.slide::before,
+.slide-inner {
+    box-sizing: content-box;
 }
 
 .slide {

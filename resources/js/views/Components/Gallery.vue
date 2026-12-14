@@ -19,8 +19,7 @@
     <SpotlightContext ref="tour">
       <div>
         <!-- ============================== vue-atlas ============================== -->
-        <h2 id="va-buttons" class="gallery-heading">vue-atlas · Buttons, lozenges & badges</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="va-buttons" title="vue-atlas · Buttons, lozenges & badges" class="gallery-card">
           <Spotlight :step="1">
             <template #message>Button, lozenge and badge variants are generated from App\Enums\Appearance, served by /api/lookups.</template>
             <div class="row">
@@ -46,10 +45,9 @@
               {{ dept.name }} <va-badge type="primary">{{ dept.users_count }}</va-badge>
             </span>
           </div>
-        </va-card>
+        </AppCard>
 
-        <h2 id="va-layout" class="gallery-heading">vue-atlas · Layout, tabs, collapse & progress</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="va-layout" title="vue-atlas · Layout, tabs, collapse & progress" class="gallery-card">
           <va-row :gutter="16">
             <va-column :xs="12" :md="6">
               <h4>va-progress-tracker (levels)</h4>
@@ -80,10 +78,9 @@
               </div>
             </va-column>
           </va-row>
-        </va-card>
+        </AppCard>
 
-        <h2 id="va-forms" class="gallery-heading">vue-atlas · Form controls</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="va-forms" title="vue-atlas · Form controls" class="gallery-card">
           <va-form type="vertical">
             <va-row :gutter="16">
               <va-column :xs="12" :md="6">
@@ -125,10 +122,9 @@
             </va-row>
           </va-form>
           <pre class="json">{{ form }}</pre>
-        </va-card>
+        </AppCard>
 
-        <h2 id="va-data" class="gallery-heading">vue-atlas · Table & pagination (server side)</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="va-data" title="vue-atlas · Table & pagination (server side)" class="gallery-card">
           <va-table hover>
             <table>
               <thead>
@@ -148,10 +144,9 @@
             <va-pagination :total="usersPage.total" :per-page="perPage" :value="page" @change="goToPage"/>
             <span class="muted">{{ usersPage.total }} users</span>
           </div>
-        </va-card>
+        </AppCard>
 
-        <h2 id="va-feedback" class="gallery-heading">vue-atlas · Feedback & overlays</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="va-feedback" title="vue-atlas · Feedback & overlays" class="gallery-card">
           <div class="row">
             <va-alert v-for="a in alertTypes" :key="a" :type="a" :title="`va-alert ${a}`" class="alert">
               <p>{{ totalsSentence }}</p>
@@ -170,11 +165,10 @@
               <va-button>va-tooltip</va-button>
             </va-tooltip>
           </div>
-        </va-card>
+        </AppCard>
 
         <!-- ============================== AtlasKit ============================== -->
-        <h2 id="ak-people" class="gallery-heading">AtlasKit · People</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="ak-people" title="AtlasKit · People" class="gallery-card">
           <Spotlight :step="2">
             <template #message>Avatars, groups and the user picker all show real users from /api/users.</template>
             <div class="row">
@@ -195,10 +189,9 @@
             </div>
             <span v-if="pickedUser" class="muted">Picked: {{ pickedUser.name }}</span>
           </div>
-        </va-card>
+        </AppCard>
 
-        <h2 id="ak-selects" class="gallery-heading">AtlasKit · Selects, trees & pickers</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="ak-selects" title="AtlasKit · Selects, trees & pickers" class="gallery-card">
           <va-row :gutter="16">
             <va-column :xs="12" :md="6">
               <div class="field">
@@ -227,10 +220,9 @@
               <Tree v-model="pickedNode" :nodes="orgTree" :expand-level="1"/>
             </va-column>
           </va-row>
-        </va-card>
+        </AppCard>
 
-        <h2 id="ak-forms" class="gallery-heading">AtlasKit · Form fields</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="ak-forms" title="AtlasKit · Form fields" class="gallery-card">
           <p class="muted">Schema-driven forms (CrudForm) render these: the same schema edits users on the Users page.</p>
           <CrudForm :fields="sampleFields" :form="sampleForm"/>
           <div class="row">
@@ -246,10 +238,9 @@
             <span class="inline"><Toggle v-model="flags.toggle"/> Toggle</span>
             <span class="inline"><LockSwitch v-model="flags.lock"/> LockSwitch</span>
           </div>
-        </va-card>
+        </AppCard>
 
-        <h2 id="ak-display" class="gallery-heading">AtlasKit · Display</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="ak-display" title="AtlasKit · Display" class="gallery-card">
           <Breadcrumbs :items="breadcrumbItems" copy/>
           <div class="row">
             <Button v-for="a in akButtonAppearances" :key="a" :appearance="a">{{ a }}</Button>
@@ -282,10 +273,9 @@
               {{ totalsSentence }}
             </SectionMessage>
           </div>
-        </va-card>
+        </AppCard>
 
-        <h2 id="ak-overlays" class="gallery-heading">AtlasKit · Menus, dialogs & flags</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="ak-overlays" title="AtlasKit · Menus, dialogs & flags" class="gallery-card">
           <div class="row">
             <Dropdown label="Dropdown">
               <DropdownGroup :label="$t('label.departments')">
@@ -311,10 +301,9 @@
               <MenuItem v-for="link in $root.navigation.settings" :key="link.url" :active="link.active" @click="go(link.url)">{{ link.label }}</MenuItem>
             </MenuSection>
           </Menu>
-        </va-card>
+        </AppCard>
 
-        <h2 id="ak-tables" class="gallery-heading">AtlasKit · Tabs, Table & loaders</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="ak-tables" title="AtlasKit · Tabs, Table & loaders" class="gallery-card">
           <Spotlight :step="3">
             <template #message>The AtlasKit Table sorts, sticks its header and loads more rows on scroll (infinite scroll).</template>
             <div class="tabs">
@@ -346,16 +335,15 @@
               </Tabs>
             </div>
           </Spotlight>
-        </va-card>
+        </AppCard>
 
-        <h2 id="ak-editor" class="gallery-heading">AtlasKit · RichTextEditor</h2>
-        <va-card :elevation="1" :padding="20" class="gallery-card">
+        <AppCard id="ak-editor" title="AtlasKit · RichTextEditor" class="gallery-card">
           <RichTextEditor v-model="richText" placeholder="Write something…"/>
           <details>
             <summary class="muted">Document JSON</summary>
             <pre class="json">{{ richText }}</pre>
           </details>
-        </va-card>
+        </AppCard>
 
         <SpotlightOverlay/>
       </div>
@@ -622,13 +610,22 @@ export default {
     margin-bottom: 16px;
 }
 
-.gallery-heading {
-    font-size: 16px;
-    margin: 28px 0 8px;
+.gallery-card {
+    margin-bottom: 20px;
+    scroll-margin-top: 16px;
 }
 
 .gallery-card h4 {
     margin: 16px 0 8px;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #6b778c;
+}
+
+.gallery-card h4:first-child {
+    margin-top: 0;
 }
 
 .row {

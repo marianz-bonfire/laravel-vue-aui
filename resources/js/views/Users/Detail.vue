@@ -13,7 +13,7 @@
 
     <va-row :gutter="16">
       <va-column :xs="12" :md="4">
-        <va-card :elevation="1" :padding="20">
+        <AppCard>
           <div class="profile">
             <Avatar size="xxlarge" :avatar="record.avatar_url" :presence="record.status ? 'online' : 'offline'"/>
             <h3>{{ record.name }}</h3>
@@ -24,11 +24,11 @@
               {{ optionLabel(lookups.statuses, record.status) }}
             </label>
           </div>
-        </va-card>
+        </AppCard>
       </va-column>
 
       <va-column :xs="12" :md="8">
-        <va-card :elevation="1" :padding="20">
+        <AppCard>
           <div class="tabs">
             <TabContainer v-model="tab">
               <TabHeader id="profile" slot="tabs"><span>Profile</span></TabHeader>
@@ -67,7 +67,7 @@
               </TabContent>
             </TabContainer>
           </div>
-        </va-card>
+        </AppCard>
       </va-column>
     </va-row>
 
@@ -165,7 +165,8 @@ export default {
     display: flex;
     gap: 4px;
     border-bottom: 2px solid #ebecf0;
-    margin-bottom: 16px;
+    margin: 0 0 16px;
+    padding: 0;
 }
 
 .details {

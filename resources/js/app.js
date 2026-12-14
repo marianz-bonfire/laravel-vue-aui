@@ -8,6 +8,7 @@ import VueI18n from 'vue-i18n';
 import AtlasKit from './components/AtlasKit';
 import DataTable from './components/DataTable/DataTable.vue';
 import LinkButton from './components/LinkButton.vue';
+import AppCard from './components/Page/AppCard.vue';
 import NoData from './components/Messages/NoData.vue';
 import VaUserItem from './components/UserItem/VaUserItem.vue';
 import messages from './vue-i18n-locales.generated';
@@ -19,6 +20,7 @@ Vue.use(VueI18n);
 // Shared app components
 Vue.component('DataTable', DataTable);
 Vue.component('LinkButton', LinkButton);
+Vue.component('AppCard', AppCard);
 Vue.component('NoData', NoData);
 Vue.component('VaUserItem', VaUserItem);
 
@@ -86,8 +88,6 @@ new Vue({
                 asidePlacement: 'right',
                 asideWidth: 500,
                 gridGutter: 15,
-                cardElevation: 0,
-                cardPadding: 20,
                 size: 'lg',
                 hover: true,
                 minibar: {

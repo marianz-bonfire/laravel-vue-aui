@@ -5,7 +5,7 @@
     subtitle="Manage your personal information."
     :crumbs="[{ label: $t('label.settings') }, { label: $t('label.profile') }]"
   >
-    <va-card :elevation="1" :padding="20">
+    <AppCard>
       <div class="profile-head inline">
         <Avatar size="xlarge" :avatar="$root.user.avatar_url" presence="online"/>
         <div>
@@ -20,7 +20,7 @@
         <va-button type="primary" :loading="saving" @click="save">{{ $t('label.save_changes') }}</va-button>
         <va-button type="subtle" :disabled="saving" @click="reset">{{ $t('label.cancel') }}</va-button>
       </div>
-    </va-card>
+    </AppCard>
   </AppPage>
 </template>
 

@@ -10,24 +10,22 @@
     <!-- KPI cards: described by the backend (label, value, icon, appearance) -->
     <div class="kpis">
       <template v-if="stats">
-        <va-card v-for="card in stats.cards" :key="card.key" :elevation="1" :padding="16">
+        <AppCard v-for="card in stats.cards" :key="card.key" padding="sm">
           <div class="kpi">
-            <span class="kpi-icon" :class="`kpi-${card.appearance}`"><va-icon :type="card.icon" size="20px"/></span>
+            <span class="kpi-icon" :class="`kpi-${card.appearance}`"><va-icon :type="card.icon" size="18px"/></span>
             <div>
               <div class="kpi-value">{{ card.value }}</div>
-              <div class="muted">{{ card.label }}</div>
+              <div class="kpi-label">{{ card.label }}</div>
             </div>
           </div>
-        </va-card>
+        </AppCard>
       </template>
-      <va-card v-else :elevation="1" :padding="16"><va-loading size="sm"/></va-card>
+      <AppCard v-else padding="sm"><va-loading size="sm"/></AppCard>
     </div>
 
-    <va-row :gutter="16" class="dashboard-row">
+    <div class="dashboard-grid">
       <!-- Users per department -->
-      <va-column :xs="12" :md="5">
-        <va-card :elevation="1" :padding="16">
-          <h4>People per department</h4>
+      <AppCard title="People per department" :subtitle="stats ? `${stats.users_total} people` : ''">
           <template v-if="stats">
             <div v-for="dept in stats.departments" :key="dept.id" class="dept-bar">
               <div class="inline dept-bar-label">
@@ -38,16 +36,13 @@
             </div>
           </template>
           <BulletListLoader v-else/>
-        </va-card>
-      </va-column>
+      </AppCard>
 
-      <!-- Recently active users (AtlasKit Table) -->
-      <va-column :xs="12" :md="7">
-        <va-card :elevation="1" :padding="16">
-          <div class="inline recent-header">
-            <h4>Recently active</h4>
+      <!-- Recently active users (AtlasKit Table, edge to edge) -->
+      <AppCard title="Recently active" padding="none">
+          <template #actions>
             <AvatarGroup v-if="stats" :users="avatars" size="small" :limit="5"/>
-          </div>
+          </template>
           <Table
             v-if="stats"
             :columns="recentColumns"
@@ -69,9 +64,8 @@
             </template>
           </Table>
           <TableLoader v-else/>
-        </va-card>
-      </va-column>
-    </va-row>
+      </AppCard>
+    </div>
   </AppPage>
 </template>
 
@@ -133,10 +127,6 @@ export default {
 <style scoped lang="scss">
 @import "@sass/variables";
 
-.dashboard-row {
-    margin-bottom: 16px;
-}
-
 .kpis {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -144,19 +134,33 @@ export default {
     margin-bottom: 16px;
 }
 
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 16px;
+    align-items: start;
+}
+
+@media (max-width: 960px) {
+    .dashboard-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
 .kpi {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 14px;
 }
 
 .kpi-icon {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     width: 40px;
     height: 40px;
-    border-radius: 50%;
+    border-radius: 8px;
 }
 
 /* One rule per App\Enums\Appearance case (Atlassian palette). */
@@ -169,21 +173,23 @@ export default {
 .kpi-help { background: #eae6ff; color: #403294; }
 
 .kpi-value {
-    font-size: 24px;
+    font-size: 22px;
     font-weight: 600;
-    min-height: 32px;
+    line-height: 28px;
+    color: #172b4d;
 }
 
-.dept-bar {
-    margin: 12px 0;
+.kpi-label {
+    font-size: 12px;
+    color: #6b778c;
+}
+
+.dept-bar + .dept-bar {
+    margin-top: 14px;
 }
 
 .dept-bar-label {
     justify-content: space-between;
-    margin-bottom: 4px;
-}
-
-.recent-header {
-    justify-content: space-between;
+    margin-bottom: 6px;
 }
 </style>
