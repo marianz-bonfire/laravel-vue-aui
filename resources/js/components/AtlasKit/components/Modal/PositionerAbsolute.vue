@@ -23,13 +23,9 @@
 .positioner {
     display: flex;
     flex-direction: column;
-    height: calc(100% - 120px);
-    left: 0;
     margin: 0 auto;
     max-width: calc(100% - 120px);
     position: relative;
-    right: 0;
-    top: 60px;
     z-index: 510;
     opacity: 1;
     border-radius: 3px;

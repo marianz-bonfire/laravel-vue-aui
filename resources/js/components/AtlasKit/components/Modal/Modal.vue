@@ -105,6 +105,9 @@
             document.addEventListener('keyup', this.onEsc);
         },
         mounted() {
+            // Render over the whole app (top bar included): inside the page the dialog
+            // is trapped in the page container's stacking context, below the top bar.
+            document.body.appendChild(this.$el);
             // Buttons without a type default to "submit" inside a <form>, so any
             // third-party trigger (vue-atlas select/dropdown buttons) would submit
             // the dialog. Only the footer's explicit type="submit" may submit.
@@ -115,6 +118,9 @@
         beforeDestroy() {
             document.removeEventListener('keyup', this.onEsc);
             if (this.observer) this.observer.disconnect();
+        },
+        destroyed() {
+            if (this.$el.parentNode) this.$el.parentNode.removeChild(this.$el);
         },
         methods: {
             onEsc(e) {
@@ -147,16 +153,13 @@
         color: var(--ds-text, #091E42);
         display: flex;
         flex-direction: column;
-        max-height: 100%;
         pointer-events: auto;
         border-radius: 3px;
         outline: 0;
-        overflow: hidden;
     }
 
+    /* No overflow clipping here: menus opened inside the dialog must escape it. */
     .content {
-        overflow-y: auto;
-        overflow-x: hidden;
         flex: 1 1 auto;
         padding: 2px 20px;
     }
