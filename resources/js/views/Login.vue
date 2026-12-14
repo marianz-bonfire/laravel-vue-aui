@@ -1,141 +1,95 @@
 <template>
-    <va-page size="lg">
-        <va-loading v-if="$root.loading" size="lg" color="black" center></va-loading>
-        <div class="login">
-            <div class="login-container shadow-lg">
-                <div class="login-logo">
-                    <img src="/images/logo.png" alt="CDIS Duty">
-                </div>
-                <va-form ref="form" :type="type">
-                    <va-loading v-if="login.loading" size="lg" color="blue" center></va-loading>
-                    <va-form-item>
-                        <va-alert v-if="alert.show" :type="alert.type" :title="alert.title">
-                            <p>{{ alert.message }}</p>
-                        </va-alert>
-                    </va-form-item>
-
-                    <va-form-item need>
-                        <va-input icon="user" name="username" :placeholder="$t('label.enter_username_or_email')"
-                            v-model="login.username" @keypress="login.error = ''" @keyup.enter="proceedLogin"
-                            :rules="[{ type: 'required', tip: 'Username is required' }]" clearable />
-                    </va-form-item>
-                    <va-form-item need>
-                        <va-input icon="lock" name="password" :placeholder="$t('label.enter_password')"
-                            v-model="login.password" @keypress="login.error = ''" @keyup.enter="proceedLogin"
-                            :rules="[{ type: 'required', tip: 'Password is required' }]" clearable />
-                    </va-form-item>
-                    <va-form-item>
-                        <va-checkbox label="1">{{ $t('label.remember_me') }} </va-checkbox>
-                    </va-form-item>
-                    <va-form-item>
-                        <span class="terms-policy">
-                            By signing up, you agree to the Atlassian Cloud Terms of Service and acknowledge the Privacy Policy.
-                        </span>
-                    </va-form-item>
-                    <va-form-item>
-                        <va-button class="login-button" type="primary" :loading="login.loading" @click="proceedLogin"> {{ $t('label.login')
-                            }}</va-button>
-                    </va-form-item>
-
-                    <va-form-item>
-                        <a href="#">
-                            {{ $t('label.forgot_your_password') }}
-                        </a>
-                    </va-form-item>
-                    <div class="form-group">
-                      
-                    </div>
-                </va-form>
+    <div class="login">
+        <div class="login-container">
+            <div class="login-logo">
+                <img src="/images/logo.png" alt="Logo">
             </div>
-        </div>
-    </va-page>
+            <va-form ref="form" type="vertical" @submit.native.prevent="proceedLogin">
+                <va-form-item>
+                    <va-alert :type="alert.type" :title="alert.title">
+                        <p>{{ alert.message }}</p>
+                    </va-alert>
+                </va-form-item>
 
+                <va-form-item need>
+                    <va-input icon="user" name="username" autocomplete="username" :placeholder="$t('label.enter_username_or_email')"
+                        v-model="form.username" @keyup.enter="proceedLogin"
+                        :rules="[{ type: 'required', tip: 'Username is required' }]" clearable />
+                </va-form-item>
+                <va-form-item need>
+                    <va-input icon="lock" name="password" type="password" autocomplete="current-password" :placeholder="$t('label.enter_password')"
+                        v-model="form.password" @keyup.enter="proceedLogin"
+                        :rules="[{ type: 'required', tip: 'Password is required' }]" />
+                </va-form-item>
+                <va-form-item>
+                    <Checkbox :checked="form.remember" @input="form.remember = $event">{{ $t('label.remember_me') }}</Checkbox>
+                </va-form-item>
+                <va-form-item>
+                    <va-button class="login-button" type="primary" :loading="loading" @click="proceedLogin">
+                        {{ $t('label.login') }}
+                    </va-button>
+                </va-form-item>
+                <va-form-item v-if="demo">
+                    <span class="terms-policy muted">
+                        Demo account: <strong>{{ demo.username }}</strong> / <strong>{{ demo.password }}</strong>
+                        <a href="#" @click.prevent="useDemo">use it</a>
+                    </span>
+                </va-form-item>
+            </va-form>
+        </div>
+    </div>
 </template>
 
 <script>
+import api from '../api';
+import { errorMessage } from '../utils/format';
+
+const DEFAULT_ALERT = {
+    type: 'info',
+    title: 'Login Information',
+    message: 'Enter your username or e-mail and password to sign in.',
+};
 
 export default {
-    components: {
-    },
-    props: {
-    },
     data() {
         return {
-            login: {
+            form: {
                 username: '',
                 password: '',
-                remember_me: false,
-                error: '',
-                loading: false,
+                remember: false,
             },
-            toggleEye: false,
-            type: 'vertical',
-            alert: {
-                show: false,
-                type: 'info',
-                title: 'Login Information',
-                message: 'Enter your valid user account credential to login.'
-            },
-            default: {
-                alert: {},
-            }
-        }
-    },
-    created() {
-        this.default.alert = Object.assign({}, this.alert);
+            loading: false,
+            alert: { ...DEFAULT_ALERT },
+            /** Seeded demo credentials (config/app.php "demo"), present only when APP_DEMO=true. */
+            demo: (window.App && window.App.demo) || null,
+        };
     },
     methods: {
+        useDemo() {
+            this.form.username = this.demo.username;
+            this.form.password = this.demo.password;
+        },
         proceedLogin() {
-            let self = this;
-
-            self.$refs.form.validateFields((result) => {
-
-                if (result.isvalid) {
-
-                    self.login.loading = true;
-                    //self.$root.processing(true);
-                    setTimeout(function () {
-
-                        self.login.loading = false;
-                        //self.$root.processing(false);
-                        if (self.login.username != 'admin') {
-                            self.alert.show = true;
-                            self.alert.type = 'danger';
-                            self.alert.title = 'Login Error';
-                            self.alert.message = self.$t('error.credentials_do_not_match');
-                            return;
-                        } else {
-                            self.notification.success({
-                                message: `You have successfully login`,
-                                duration: 3000
-                            });
-                            setTimeout(function () {
-
-                                window.location.href = '/dashboard';
-                            }, 1000);
-                        }
-                    }, 3000);
-
-                } else {
-                    self.alert = Object.assign({}, self.default.alert);
+            if (this.loading) return;
+            this.$refs.form.validateFields(async (result) => {
+                if (!result.isvalid) return;
+                this.loading = true;
+                this.alert = { ...DEFAULT_ALERT };
+                try {
+                    const { redirect } = await api.auth.login(this.form);
+                    this.notification.success({ message: 'You have successfully signed in.', duration: 1500 });
+                    window.location.href = redirect;
+                } catch (e) {
+                    this.alert = { type: 'danger', title: 'Login Error', message: errorMessage(e) };
+                    this.loading = false;
                 }
             });
         },
-        proceedRegister() {
-            this.$refs.form.validateFields((result) => {
-                console.log(result)
-                console.log(this.demoForm)
-            })
-        },
-        clearErrors() {
-
-        }
-    }
-}
+    },
+};
 </script>
-
 <style lang="scss">
-@import "resources/sass/_variables.scss";
+@import "@sass/variables";
 
 body.login {
     overflow: auto !important;

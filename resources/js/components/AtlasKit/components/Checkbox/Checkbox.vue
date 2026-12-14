@@ -93,7 +93,7 @@
         },
         created() {
             // eslint-disable-next-line
-            this.id = this._uuid;
+            this.id = `ak-checkbox-${this._uid}`;
         },
         methods: {
             onBlur(e) {

@@ -57,7 +57,7 @@
       />
     </TextField>
     <Popper
-      v-if="true && !isDirty"
+      v-if="isOpen && !isDirty"
       ref="menu"
       offset="0,0"
       :target-element="$refs.target"

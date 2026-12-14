@@ -1,120 +1,67 @@
 <template>
-    <keep-alive>
-        <va-minibar :theme="$root.config.theme.minibar" :top-items="items.top" :bottom-items="items.bottom" />
-    </keep-alive>
+  <va-minibar :theme="$root.config.theme.minibar">
+    <template #top>
+      <va-minibar-item :tooltip="$root.sidebar.visible ? 'Hide menu' : 'Show menu'" @click.native="toggle">
+        <va-icon :type="$root.sidebar.visible ? 'times' : 'bars'" :size="iconSize"/>
+      </va-minibar-item>
+      <va-minibar-item
+        v-for="(item, index) in $root.navigation.main"
+        :key="`top-${index}`"
+        :tooltip="item.label"
+        :class="{ 'minibar-active': item.active }"
+        @click.native="open(item, index)"
+      >
+        <va-icon :type="item.icon" :size="iconSize"/>
+      </va-minibar-item>
+    </template>
+
+    <template #bottom>
+      <va-minibar-item
+        v-for="(item, index) in $root.navigation.bottom"
+        :key="`bottom-${index}`"
+        :tooltip="item.label"
+        :class="{ 'minibar-active': item.active }"
+        @click.native="open(item)"
+      >
+        <va-icon :type="item.icon" :size="iconSize"/>
+      </va-minibar-item>
+      <va-minibar-item :tooltip="`${$root.app.name} v${$root.app.version}`" @click.native="$root.showAside()">
+        <va-icon type="question-circle" :size="iconSize"/>
+      </va-minibar-item>
+    </template>
+  </va-minibar>
 </template>
+
 <script>
-import * as menus from '../constants/menu';
+/**
+ * Minibar built from $root.navigation (config/navigation.php).
+ * Entries with groups open the sidebar on that section; entries with a URL navigate.
+ */
 export default {
-    data() {
-        return {
-            items: {
-                top: [
-                    {
-                        icon: this.$root.sidebar.visible ? 'close' : 'bars',
-                        size: this.$root.config.minibar.iconSize,
-                        method: this.toggleSidebar
-                    },
-                    { icon: 'tachometer-alt', tooltip: 'Dashboards', name: 'Dashboards', size: this.$root.config.minibar.iconSize, method: this.showDashboard },
-                    { icon: 'clock', tooltip: 'Time and Expenses', name: 'Time and Expenses', size: this.$root.config.minibar.iconSize, method: this.showTimeExpenses },
-                    { icon: 'calculator', tooltip: 'Finance', size: this.$root.config.minibar.iconSize, method: this.showFinance },
-                    { icon: 'dollar', tooltip: 'Banking', size: this.$root.config.minibar.iconSize, method: this.showBanking },
-                    { icon: 'project-diagram', tooltip: 'Projects', size: this.$root.config.minibar.iconSize, method: this.showProjects },
-                    { icon: 'minus', tooltip: 'Payables', size: this.$root.config.minibar.iconSize, method: this.showPayables },
-                    { icon: 'plus', tooltip: 'Receivables', size: this.$root.config.minibar.iconSize, method: this.showReceivables },
-                    { icon: 'file-invoice-dollar', tooltip: 'Sales Orders', size: this.$root.config.minibar.iconSize, method: this.showSalesOrder },
-                    { icon: 'shopping-cart', tooltip: 'Purchases', size: this.$root.config.minibar.iconSize, method: this.showPurchases },
-                    { icon: 'truck', tooltip: 'Inventory', size: this.$root.config.minibar.iconSize, method: this.showInventory },
-                    { icon: 'money', tooltip: 'Payroll', size: this.$root.config.minibar.iconSize, method: this.showPayroll },
-                    { icon: 'users', tooltip: 'Users', size: this.$root.config.minibar.iconSize, method: this.showUsers },
-                    { icon: 'ellipsis-v', tooltip: 'More Items', size: this.$root.config.minibar.iconSize, method: this.showModules },
-                ],
-                bottom: [
-                    {
-                        icon: 'cog',
-                        size: '1.5em',
-                        tooltip: 'Settings',
-                        route: '/settings',
-                        method: this.showSettings
-                    },
-                    {
-                        icon: 'question-circle',
-                        size: '1.5em',
-                        tooltip: 'Version: ' + this.$root.app.version,
-                        method: this.showModules
-                    }
-                ]
-            },
-        }
+    name: 'MiniBar',
+    computed: {
+        iconSize() {
+            return this.$root.config.minibar.iconSize;
+        },
     },
     methods: {
-        toggleSidebar() {
-            this.showSideBar(!this.$root.sidebar.visible);
+        toggle() {
+            this.$root.showSideBar(!this.$root.sidebar.visible && this.$root.sidebarGroups.length > 0);
         },
-        showSideBar(value) {
-            this.items.top[0].icon = value ? 'close' : 'bars';
-            this.$forceUpdate();
-            this.$root.showSideBar(value);
+        open(item, index) {
+            if (item.groups) {
+                this.$root.openSection(index);
+            } else if (item.url) {
+                window.location.href = item.url;
+            }
         },
-        showDashboard() {
-            this.$root.sidebar.groups = menus.DASHBOARD;
-            this.showSideBar(true);
-        },
-        showTimeExpenses() {
-            this.$root.sidebar.groups = menus.TIME_AND_EXPENSES;
-            this.showSideBar(true);
-        },
-        showFinance() {
-            this.$root.sidebar.groups = menus.FINANCE;
-            this.showSideBar(true);
-        },
-        showBanking() {
-            this.$root.sidebar.groups = menus.BANKING;
-            this.showSideBar(true);
-        },
-        showProjects() {
-            this.$root.sidebar.groups = menus.PROJECTS;
-            this.showSideBar(true);
-        },
-        showPayables() {
-            this.$root.sidebar.groups = menus.PAYABLES;
-            this.showSideBar(true);
-        },
-        showReceivables() {
-            this.$root.sidebar.groups = menus.RECEIVABLES;
-            this.showSideBar(true);
-        },
-        showSalesOrder() {
-            this.$root.sidebar.groups = menus.SALES_ORDERS;
-            this.showSideBar(true);
-        },
-        showPurchases() {
-            this.$root.sidebar.groups = menus.PURCHASES;
-            this.showSideBar(true);
-        },
-        showInventory() {
-            this.$root.sidebar.groups = menus.INVENTORY;
-            this.showSideBar(true);
-        },
-        showPayroll() {
-            this.$root.sidebar.groups = menus.PAYROLLS;
-            this.showSideBar(true);
-        },
-        showUsers() {
-            this.$root.sidebar.groups = menus.USERS;
-            this.showSideBar(true);
-        },
-        showModules(event) {
-            console.log(event);
-            this.VaModal.confirm({
-                title: 'Hello!',
-                message: `This modal exists to show how methods can be applied to Minibar items.`,
-                type: 'info'
-            })
-        },
-        showSettings() {
-            window.open('/settings/profile', '_self');
-        }
-    }
-}
+    },
+};
 </script>
+
+<style scoped>
+.minibar-active ::v-deep .va-minibar-item {
+    background: rgba(255, 255, 255, 0.16);
+    border-radius: 3px;
+}
+</style>

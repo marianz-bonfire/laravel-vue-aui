@@ -1,93 +1,81 @@
-/**
- * First we will load all of this project's JavaScript dependencies which
- * includes Vue and other libraries. It is a great starting point when
- * building robust, powerful web applications using Vue and Laravel.
- */
-
-require('./bootstrap');
+import './bootstrap';
 
 import Vue from 'vue';
 import Va from 'vue-atlas';
 import 'vue-atlas/dist/vue-atlas.css';
-import VueInternationalization from 'vue-i18n';
-import VueInputMask from "vue-inputmask";
+import VueI18n from 'vue-i18n';
+
 import AtlasKit from './components/AtlasKit';
-import Locale from './vue-i18n-locales.generated';
+import DataTable from './components/DataTable/DataTable.vue';
+import LinkButton from './components/LinkButton.vue';
+import NoData from './components/Messages/NoData.vue';
+import VaUserItem from './components/UserItem/VaUserItem.vue';
+import messages from './vue-i18n-locales.generated';
 
 Vue.use(Va, 'en');
 Vue.use(AtlasKit);
+Vue.use(VueI18n);
 
-//Vue.use(VueRouter);
-Vue.use(VueInternationalization);
-Vue.use(VueInputMask.default);
-
-const lang = document.documentElement.lang.substr(0, 2);
-
-const i18n = new VueInternationalization({
-    locale: lang,
-    messages: Locale
-});
-
-
-Vue.component('modal', require('./components/Modal/Modal.vue').default);
-Vue.component('alert', require('./components/Messages/Alert.vue').default);
-Vue.component('dialog-box', require('./components/Messages/DialogBox.vue').default);
+// Shared app components
+Vue.component('DataTable', DataTable);
+Vue.component('LinkButton', LinkButton);
+Vue.component('NoData', NoData);
+Vue.component('VaUserItem', VaUserItem);
 
 // Layouts
-Vue.component('top-bar', require('./layouts/TopBar.vue').default);
-Vue.component('mini-bar', require('./layouts/MiniBar.vue').default);
-Vue.component('side-bar', require('./layouts/SideBar.vue').default);
-Vue.component('side-content', require('./layouts/SideContent.vue').default);
-Vue.component('page-header', require('./layouts/PageHeader.vue').default);
-Vue.component('page-footer', require('./layouts/PageFooter.vue').default);
-Vue.component('settings-top-bar', require('./layouts/SettingsTopBar.vue').default);
+Vue.component('TopBar', () => import('./layouts/TopBar.vue'));
+Vue.component('MiniBar', () => import('./layouts/MiniBar.vue'));
+Vue.component('SideBar', () => import('./layouts/SideBar.vue'));
+Vue.component('SideContent', () => import('./layouts/SideContent.vue'));
+Vue.component('SettingsTopBar', () => import('./layouts/SettingsTopBar.vue'));
 
-Vue.component('core', require('./views/Core.vue').default);
-Vue.component('login', require('./views/Login.vue').default);
-Vue.component('dashboard', require('./views/Dashboard.vue').default);
-Vue.component('coming-soon-page', require('./views/ComingSoon.vue').default);
+// Pages: each Blade view renders exactly one of these. Lazy-loaded so a page only downloads its own code.
+const pages = {
+    login: () => import('./views/Login.vue'),
+    dashboard: () => import('./views/Dashboard.vue'),
+    users: () => import('./views/Users/List.vue'),
+    'users-detail': () => import('./views/Users/Detail.vue'),
+    departments: () => import('./views/Departments/List.vue'),
+    positions: () => import('./views/Positions/List.vue'),
+    'components-gallery': () => import('./views/Components/Gallery.vue'),
+    'settings-profile': () => import('./views/Settings/Profile.vue'),
+    'settings-security': () => import('./views/Settings/Security.vue'),
+    'settings-devices': () => import('./views/Settings/Devices.vue'),
+};
+Object.entries(pages).forEach(([name, loader]) => Vue.component(name, loader));
 
+const i18n = new VueI18n({
+    locale: document.documentElement.lang.substring(0, 2) || 'en',
+    fallbackLocale: 'en',
+    messages,
+});
 
-Vue.component('settings-profile', require('./views/Settings/Profile.vue').default);
-Vue.component('settings-security', require('./views/Settings/Security.vue').default);
-Vue.component('settings-verification', require('./views/Settings/SecurityVerification.vue').default);
-Vue.component('settings-tokens', require('./views/Settings/SecurityTokens.vue').default);
-Vue.component('settings-recent-devices', require('./views/Settings/SecurityRecentDevices.vue').default);
-Vue.component('settings-connected-apps', require('./views/Settings/ConnectedApps.vue').default);
-Vue.component('settings-preferences', require('./views/Settings/Preferences.vue').default);
-Vue.component('settings-email', require('./views/Settings/EmailSetup.vue').default);
+const SIDEBAR_KEY = 'sidebar';
 
-Vue.component('users', require('./views/Users/List.vue').default);
-Vue.component('users-detail', require('./views/Users/Detail.vue').default);
+/** Server context rendered by resources/views/partials/app-context.blade.php (App\Support\FrontendContext). */
+const context = window.App || {};
 
-Vue.component('departments', require('./views/Departments/List.vue').default);
-Vue.component('positions', require('./views/Positions/List.vue').default);
+/** Navigation entry (config/navigation.php) -> vue-atlas sidebar item. */
+const toSidebarItem = item => ({ name: item.label, icon: item.icon, route: item.url });
 
-
-/**
- * Next, we will create a fresh Vue application instance and attach it to
- * the page. Then, you may begin adding components to this application
- * or customize the JavaScript scaffolding to fit your unique needs.
- */
-
-const app = new Vue({
+new Vue({
     el: '#app',
     i18n,
     data() {
         return {
             app: {
-                name: 'AUI Tarsier',
-                version: '1.3.23.2024',
+                name: context.name,
+                version: context.version,
             },
+            user: context.user ?? null,
+            navigation: context.navigation ?? { main: [], bottom: [], settings: [] },
             config: {
                 desktopSidebarWidth: 0,
                 desktopMinibarWidth: 50,
                 desktopTopbarHeight: 50,
-
                 mobileSidebarWidth: 0,
                 mobileMinibarWidth: 0,
                 mobileTopbarHeight: 50,
-
                 sidebarPriority: false,
                 minibarPriority: false,
                 topbarPriority: false,
@@ -95,27 +83,16 @@ const app = new Vue({
                 rtl: false,
                 reverse: false,
                 split: false,
-
                 asidePlacement: 'right',
                 asideWidth: 500,
                 gridGutter: 15,
                 cardElevation: 0,
                 cardPadding: 20,
                 size: 'lg',
-                article: true,
-
                 hover: true,
-
-                tooltip: {
-                    placement: 'right',
-                    effect: 'tooltip-fade-right'
-                },
                 minibar: {
                     iconSize: '1em',
-                    desktopWidth: 50,
-                    mobileWidth: 0,
                 },
-
                 placeholder: {
                     rounded: true,
                     centered: true,
@@ -125,47 +102,64 @@ const app = new Vue({
                 theme: {
                     topbar: 'blue',
                     minibar: 'dark',
-                }
+                },
             },
             sidebar: {
                 theme: 'darker',
                 visible: false,
-                toggler: 'top',
                 showToggle: false,
-                groups: [],
-            },
-            aside: {
-                visible: false,
+                // Index in navigation.main of the entry whose groups the sidebar shows.
+                section: null,
             },
             loading: false,
-        }
+        };
+    },
+    computed: {
+        /** Groups for <va-sidebar-group>, derived from the server navigation (no menu data lives in JS). */
+        sidebarGroups() {
+            const section = this.navigation.main[this.sidebar.section];
+            return ((section && section.groups) || []).map(group => ({
+                title: group.title,
+                items: (group.items || []).map(toSidebarItem),
+            }));
+        },
     },
     created() {
-       this.initStoredSidebar();
-    },
-    mounted() {
-
+        this.restoreSidebar();
     },
     methods: {
-        initStoredSidebar() {
-            const storedSidebar = JSON.parse(localStorage.getItem('sidebar') || '{}');
-            if (!!storedSidebar && !_.isEmpty(storedSidebar)) {
-                this.sidebar.groups = storedSidebar.groups;
-                let sidebarVisibility = Boolean(storedSidebar.visible);
-                this.showSideBar(sidebarVisibility);
+        restoreSidebar() {
+            // Default to the section containing the current page; remember only whether it is open.
+            const active = this.navigation.main.findIndex(item => item.groups && item.active);
+            this.sidebar.section = active >= 0 ? active : null;
+            let visible = active >= 0;
+            try {
+                const stored = JSON.parse(localStorage.getItem(SIDEBAR_KEY) || '{}');
+                if (typeof stored.visible === 'boolean') visible = stored.visible && active >= 0;
+            } catch (e) {
+                localStorage.removeItem(SIDEBAR_KEY);
             }
+            this.showSideBar(visible);
         },
-        showSideBar(value) {
-            this.config.desktopSidebarWidth = value == true ? 240 : 0;
-            this.sidebar.visible = value;
-            localStorage.setItem("sidebar", JSON.stringify(this.sidebar));
+        /** Open the sidebar on navigation.main[index] (an entry with groups). */
+        openSection(index) {
+            const same = this.sidebar.section === index && this.sidebar.visible;
+            this.sidebar.section = index;
+            this.showSideBar(!same);
+        },
+        showSideBar(visible) {
+            this.config.desktopSidebarWidth = visible ? 240 : 0;
+            this.sidebar.visible = visible;
+            localStorage.setItem(SIDEBAR_KEY, JSON.stringify({ visible }));
         },
         showAside() {
-            this.$refs.rigthAside.open();
+            this.$refs.rightAside && this.$refs.rightAside.open();
         },
         processing(value) {
             this.loading = value;
         },
-
-    }
+        logout() {
+            this.$refs.logoutForm && this.$refs.logoutForm.submit();
+        },
+    },
 });

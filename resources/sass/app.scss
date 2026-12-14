@@ -1,14 +1,51 @@
+// Global styles. Component styles live in each .vue file; vue-atlas ships its own CSS (imported in app.js).
 @import 'variables';
-@import 'scaffolding';
-@import 'reset';
-@import 'buttons';
-@import 'forms';
-@import 'helpers';
-@import 'tables';
-@import 'vendor';
-@import 'collections/list';
-@import 'collections/image';
 
-// Bootstrap
-//@import '~bootstrap/scss/bootstrap';
-@import '~vue-atlas/src/style/_colors.scss';
+html, body {
+    height: 100%;
+    margin: 0;
+}
+
+body {
+    background: $body-bg;
+}
+
+// Blade layouts hide <html> until Vue has mounted to avoid a flash of raw template markup.
+[v-cloak] {
+    display: none !important;
+}
+
+.page-subtitle {
+    font-weight: bold !important;
+}
+
+.va-icon-ml {
+    margin-left: 10px !important;
+}
+
+.va-icon-mr {
+    margin-right: 10px !important;
+}
+
+.va-dropdown-con ul.va-dropdown-menu {
+    min-width: 200px !important;
+    max-height: 1500px !important;
+}
+
+// Small layout helpers used by the sample pages
+.stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.muted {
+    color: #6b778c;
+}

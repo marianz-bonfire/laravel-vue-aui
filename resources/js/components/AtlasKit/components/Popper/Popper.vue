@@ -4,9 +4,10 @@
     export default {
         name: 'Popper',
         props: {
+            // Callers pass $refs.x, which is undefined during their first render: tolerated, see initPopper().
             targetElement: {
                 type: HTMLElement,
-                required: true
+                default: undefined
             },
             placement: {
                 type: String,
@@ -39,10 +40,22 @@
             });
         },
         beforeDestroy() {
-            setTimeout(() => this.popper.destroy(), this.transitionDelay);
+            const { popper } = this;
+            if (popper) setTimeout(() => popper.destroy(), this.transitionDelay);
         },
         methods: {
-            initPopper() {
+            initPopper(retried = false) {
+                if (!this.targetElement) {
+                    // The parent's $refs are filled after its render; give it one more tick.
+                    if (!retried) {
+                        // Re-render the parent so its :target-element="$refs.x" binding is evaluated again.
+                        if (this.$parent) this.$parent.$forceUpdate();
+                        this.$nextTick(() => this.initPopper(true));
+                    } else {
+                        console.warn(`[Popper] no target element (parent: ${this.$parent && this.$parent.$options.name})`);
+                    }
+                    return;
+                }
                 const [defaultSlot] = this.$slots.default;
                 const boundariesElement = typeof this.boundariesElement === 'function' ? this.boundariesElement() : this.boundariesElement;
                 this.popper = new Popper(this.targetElement, defaultSlot.elm, {

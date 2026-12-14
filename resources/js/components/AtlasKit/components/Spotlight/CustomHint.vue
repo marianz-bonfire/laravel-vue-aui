@@ -71,7 +71,7 @@
             if (this.$refs.next) this.$refs.next.focus();
         },
         updated() {
-            if (!this.popper) {
+            if (this.popper) {
                 this.popper.destroy();
             }
             this.initPopper();

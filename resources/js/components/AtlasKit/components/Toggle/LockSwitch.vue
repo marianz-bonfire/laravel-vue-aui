@@ -59,7 +59,7 @@
         },
         created() {
             // eslint-disable-next-line
-            this.id = this._uuid;
+            this.id = `ak-lockswitch-${this._uid}`;
         },
         methods: {
             toggle() {

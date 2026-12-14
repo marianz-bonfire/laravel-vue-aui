@@ -73,7 +73,7 @@
         },
         created() {
             // eslint-disable-next-line
-            this.id = this._uuid;
+            this.id = `ak-toggle-${this._uid}`;
         },
         methods: {
             toggle() {

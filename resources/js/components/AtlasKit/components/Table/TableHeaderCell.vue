@@ -5,7 +5,11 @@
     :sticky-left="stickyLeft"
     :sticky-right="stickyRight"
     :sortable="column.sortable"
+    :tabindex="column.sortable ? 0 : undefined"
+    :aria-sort="ariaSort"
     @click="onClick"
+    @keydown.enter.prevent="onClick"
+    @keydown.space.prevent="onClick"
   >
     <slot
       :sortedDesc="sortedDesc"
@@ -60,6 +64,13 @@
             sortedDesc: {
                 type: Boolean,
                 default: false
+            }
+        },
+        computed: {
+            ariaSort() {
+                if (!this.column.sortable) return undefined;
+                if (!this.sorted) return 'none';
+                return this.sortedDesc ? 'descending' : 'ascending';
             }
         },
         methods: {
