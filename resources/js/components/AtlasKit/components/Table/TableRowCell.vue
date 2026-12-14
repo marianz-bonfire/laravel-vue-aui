@@ -1,16 +1,12 @@
 <template>
   <td
-    ref="cellElement"
     class="table-row-cell"
     :sticky-left="stickyLeft"
     :sticky-right="stickyRight"
   >
-    <slot
-      :value="value"
-      :cell-element="$refs.cellElement"
-    >
+    <slot :value="value">
       <span class="table-row-cell-value">
-        {{ value }}
+        {{ display }}
       </span>
     </slot>
   </td>
@@ -32,6 +28,12 @@
                 type: Boolean,
                 default: false
             }
+        },
+        computed: {
+            // null/undefined render as an empty cell instead of the text "null".
+            display() {
+                return this.value === null || this.value === undefined ? '' : this.value;
+            }
         }
     };
 </script>
@@ -42,9 +44,11 @@
         position: relative;
         box-sizing: border-box;
         min-height: 40px;
+        min-width: 0;
         color: var(--ds-text, #172B4D);
         line-height: 20px;
         padding: 8px 16px;
+        border-bottom: 1px solid var(--ds-border, #EBECF0);
         display: flex;
     }
 

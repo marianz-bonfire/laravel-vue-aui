@@ -93,7 +93,7 @@ export default {
 </script>
 
 <style lang="scss" scoped>
-@import "resources/sass/_variables.scss";
+@import "@sass/variables";
 
 .user-item-container {
     max-height: 488px;

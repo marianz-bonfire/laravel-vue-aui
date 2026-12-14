@@ -12,6 +12,7 @@ import SubSup from './custom-extensions/marks/SubSup';
 import Link from './custom-extensions/marks/Link';
 import Annotation from './custom-extensions/marks/Annotation';
 import TypeAheadQuery from './custom-extensions/marks/TypeAheadQuery';
+import { UnsupportedMark, UnsupportedNodeAttribute } from './custom-extensions/marks/Unsupported';
 
 
 import Date from './custom-extensions/nodes/Date';
@@ -88,13 +89,12 @@ export const extensions = [
     new BlockCard(),
     new ConfluenceInlineComments(),
     new SubSup(),
-    new Link(),
     new TypeAheadQuery(),
+    new UnsupportedMark(),
+    new UnsupportedNodeAttribute(),
     new Blockquote(),
     new Emoji(),
     new LayoutColumn(),
-    new TableCell(),
-    new TableRow(),
     new TaskItem(),
     new TaskList(),
     new LayoutSection(),

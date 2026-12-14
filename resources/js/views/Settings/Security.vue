@@ -1,108 +1,79 @@
 <template>
-    <va-page size="sm">
-        <va-loading v-if="$root.loading" size="lg" color="black" center>
-        </va-loading>
-        <transition-group>
-            <va-page-header key="app-header">
-                <div slot="title">
-                    <span class="page-subtitle">Security</span>
-                </div>
-            </va-page-header>
-            <div key="app-credential">
-                <va-form ref="form" type="vertical">
-                    <div class="va-form-group">
-                        <h4>Change your password</h4>
-                        <p>
-                            When you change your password, we keep you logged in to this device but may log you out
-                            from your other devices.
-                        </p>
-                    </div>
-                    <va-form-item label="Current pssword" need>
-                        <va-input name="name" v-model="form.current_password" placeholder="Enter current password"
-                            :rules="[{ type: 'required', tip: 'Please enter your current password' }]" clearable />
-                    </va-form-item>
-                    <va-form-item label="New password" need>
-                        <va-input name="name" v-model="form.current_password" placeholder="Enter new password"
-                            :rules="[{ type: 'required', tip: 'Please enter your new password' }]" clearable />
-                    </va-form-item>
-                    <va-form-item>
-                        <va-button type="primary" @click="">Save Changes</va-button> &nbsp;
-                    </va-form-item>
-                    <div class="va-form-group">
-                        <h4>Two-step verification</h4>
-                        <p>Keep your account extra secure with a second login step. Learn more</p>
-                        <br>
-                        <va-form-item>
-                            <va-button size="md" icon-before="external-link-alt" @click="navigateExternalLink('/settings/security/verification')">
-                                Manage two-step verification
-                            </va-button>
-                        </va-form-item>
-                    </div>
-                    <div class="va-form-group">
-                        <h4>API Tokens</h4>
-                        <p>
-                            A script or other process can use an API token to perform basic authentication with Jira
-                            Cloud applications or Confluence Cloud.
-                            You must use an API token if the Atlassian account you authenticate with has had two-step
-                            verification enabled.
-                            You should treat API tokens as securely as any other password. Learn more.
-                        </p>
-                        <br>
-                        <!--
-                        <a href="/settings/security/tokens">Create and manage API tokens</a>
-                        -->
-                        <va-form-item>
-                            <va-button size="md" icon-before="external-link-alt" @click="navigateExternalLink('/settings/security/tokens')">
-                                Create and manage API tokens
-                            </va-button>
-                        </va-form-item>
-                    </div>
-                    <div class="va-form-group">
-                        <h4>Recent devices</h4>
-                        <p>If you've lost one of your devices or notice any suspicious activity, log out of all your
-                            devices and take steps to secure your account. Learn more
-                        </p>
-                        <br>
-                        <!--
-                        <a href="/settings/security/recent-devices">View and manage recent devices</a>
-                        -->
-                        <va-form-item>
-                            <va-button size="md" @click="navigateExternalLink('/settings/security/recent-devices')">View and manage recent devices<va-icon class="va-icon-ml" type="external-link-alt"/></va-button>
-                        </va-form-item>
-                    </div>
-                </va-form>
-            </div>
-        </transition-group>
-    </va-page>
+  <AppPage size="sm" :title="$t('label.security')" :crumbs="[{ label: $t('label.settings') }, { label: $t('label.security') }]">
+    <va-card :elevation="1" :padding="20" class="section">
+      <h4>Change your password</h4>
+      <p class="muted">You stay signed in on this device; every other session is signed out.</p>
+      <CrudForm :fields="passwordFields" :form="form" :errors="errors"/>
+      <div class="actions">
+        <va-button type="primary" :loading="saving" @click="changePassword">{{ $t('label.save_changes') }}</va-button>
+      </div>
+    </va-card>
+
+    <va-card :elevation="1" :padding="20" class="section">
+      <h4>{{ $t('label.recent_devices') }}</h4>
+      <p class="muted">Lost a device or noticed suspicious activity? Review where you are signed in and sign out remotely.</p>
+      <LinkButton icon-before="external-link-alt" :href="route('settings.devices')">View and manage recent devices</LinkButton>
+    </va-card>
+  </AppPage>
 </template>
 
 <script>
+import api, { route } from '../../api';
+import AppPage from '../../components/Page/AppPage.vue';
+import CrudForm, { formFor, validationErrors } from '../../components/Crud/CrudForm.vue';
+import { errorMessage } from '../../utils/format';
+
+/** Mirrors the rules of AccountController@updatePassword. */
+const PASSWORD_FIELDS = [
+    { key: 'current_password', label: 'Current password', type: 'password', required: true, wide: true },
+    { key: 'password', label: 'New password', type: 'password', required: true },
+    { key: 'password_confirmation', label: 'Confirm new password', type: 'password', required: true },
+];
+
 export default {
-    components: {
-    },
+    components: { AppPage, CrudForm },
     data() {
         return {
-            form: {
-                current_password: '',
-                new_password: '',
+            passwordFields: PASSWORD_FIELDS,
+            form: formFor(PASSWORD_FIELDS, null),
+            errors: {},
+            saving: false,
+        };
+    },
+    methods: {
+        route,
+        async changePassword() {
+            this.saving = true;
+            this.errors = {};
+            try {
+                await api.account.updatePassword(this.form);
+                this.form = formFor(PASSWORD_FIELDS, null);
+                this.notification.success({ title: 'Password changed', message: 'Other sessions were signed out.', duration: 3000 });
+            } catch (e) {
+                const errors = validationErrors(e);
+                if (errors) {
+                    this.errors = errors;
+                } else {
+                    this.notification.danger({ title: 'Error', message: errorMessage(e), duration: 4000 });
+                }
+            } finally {
+                this.saving = false;
             }
-        }
-    },
-    mounted() {
-    },
-    methods: {        
-        navigateExternalLink(link) {
-            this.$root.processing(true);
-            window.open(link, '_self');
         },
-    }
-}
+    },
+};
 </script>
 
-<style lang="scss" scoped>
-@import "resources/sass/_variables.scss";
-.va-form-group > h4, p {
-    margin-right: .625rem !important;
-    margin-left: .625rem !important;
+<style scoped>
+.section {
+    margin-bottom: 16px;
+}
+
+.section h4 {
+    margin-top: 0;
+}
+
+.actions {
+    margin-top: 16px;
 }
 </style>

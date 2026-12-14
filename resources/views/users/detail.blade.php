@@ -1,6 +1,6 @@
 @extends('layouts.master')
-@section('title', __('label.user_detail'))
+@section('title', $user['name'])
 
 @section('content')
-    <users-detail></users-detail>
+    <users-detail :user='@json($user)'></users-detail>
 @endsection

@@ -59,76 +59,16 @@ import PromisedContentLoader from './components/common/PromisedContentLoader';
 import TransitionExpand from './components/common/TransitionExpand';
 import CustomSingleSelectEditableRenderer from './components/field-renderers/CustomSingleSelectEditableRenderer';
 import tooltip from './directives/tooltip';
-//import '@atlaskit/css-reset/dist/bundle.css';
 
 export * from './components/Icon';
 export * from './components/field-renderers';
+// Page-top loading bar. A plain class (new TopProgress().start() / .finish()), not a component.
+export { Progress as TopProgress };
 
-/*
-export default {
-    AvatarDetailsLoader,
-    AvatarGroup,
-    AvatarNameLoader,
-    Badge, BreadcrumbItem,
-    Breadcrumbs,
-    BulletListLoader,
-    Button,
-    Checkbox,
-    ColorPicker,
-    ContentLoader,
-    CopyToClipboard,
-    CustomHint,
-    CustomSingleSelectEditableRenderer,
-    DatePicker,
-    DateRangePicker,
-    Dropdown,
-    DropdownCheckboxItem,
-    DropdownGroup,
-    DropdownItem,
-    FieldGroup,
-    Flag,
-    FolderPathLoader,
-    IconWrapper,
-    InfiniteScroll,
-    InlineDialog,
-    Input, ListWithImageLoader,
-    LockSwitch,
-    Lozenge,
-    Menu,
-    MenuItem,
-    MenuSection,
-    Modal,
-    PageDetailsLoader,
-    Popper,
-    Popup,
-    Progress,
-    ProgressBar,
-    PromisedContentLoader,
-    RichTextEditor,
-    SectionMessage,
-    Select,
-    Spinner,
-    Spotlight,
-    SpotlightContext,
-    SpotlightOverlay,
-    TabContainer,
-    TabContent, TabHeader,
-    Table,
-    TableLoader,
-    Tag,
-    TextArea,
-    TextField,
-    Toggle,
-    Tooltip,
-    TransitionExpand,
-    Tree,
-    TreeSelect,
-    UserPicker,
-    tooltip
-};
-*/
 
 export default Vue => {
+    // v-tooltip is a directive, not a component.
+    Vue.directive('tooltip', tooltip);
     Vue.component(Avatar.name, Avatar)
     Vue.component(AvatarDetailsLoader.name, AvatarDetailsLoader)
     Vue.component(AvatarGroup.name, AvatarGroup)
@@ -167,7 +107,6 @@ export default Vue => {
     Vue.component(PageDetailsLoader.name, PageDetailsLoader)
     Vue.component(Popper.name, Popper)
     Vue.component(Popup.name, Popup)
-    Vue.component(Progress.name, Progress)
     Vue.component(ProgressBar.name, ProgressBar)
     Vue.component(PromisedContentLoader.name, PromisedContentLoader)
     Vue.component(RichTextEditor.name, RichTextEditor)
@@ -191,6 +130,5 @@ export default Vue => {
     Vue.component(Tree.name, Tree)
     Vue.component(TreeSelect.name, TreeSelect)
     Vue.component(UserPicker.name, UserPicker)
-    Vue.component(tooltip.name, tooltip)
 };
 

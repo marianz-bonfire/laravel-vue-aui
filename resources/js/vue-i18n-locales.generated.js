@@ -308,7 +308,14 @@ export default {
             "warning": "Warning",
             "web": "Web",
             "wednesday": "Wednesday",
-            "yes": "Yes"
+            "yes": "Yes",
+            "account": "Account",
+            "components": "Components",
+            "levels": "Levels",
+            "organization": "Organization",
+            "recent_devices": "Recent Devices",
+            "security": "Security",
+            "settings": "Settings"
         },
         "message": {
             "delete_subscription": "Are you sure you want to delete this subscription?",
@@ -450,4 +457,4 @@ export default {
             "attributes": []
         }
     }
-}
+};

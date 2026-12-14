@@ -2,83 +2,43 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
+use App\Enums\Appearance;
+use App\Http\Resources\DepartmentResource;
+use App\Http\Resources\UserResource;
+use App\Models\Department;
+use App\Models\Position;
+use App\Models\User;
+use Illuminate\Http\JsonResponse;
 
 class DashboardController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function index()
+    public function stats(): JsonResponse
     {
-        return view('dashboard');
+        $users = User::count();
+        $active = User::where('status', true)->count();
+
+        return response()->json([
+            'users_total' => $users,
+            // KPI cards, fully described here so the page only renders them.
+            'cards' => [
+                $this->card('users', $users, 'users', Appearance::Primary),
+                $this->card('active', $active, 'user-check', Appearance::Success),
+                $this->card('inactive', $users - $active, 'user-slash', Appearance::Danger),
+                $this->card('departments', Department::count(), 'sitemap', Appearance::Help),
+                $this->card('positions', Position::count(), 'briefcase', Appearance::Warning),
+            ],
+            'departments' => DepartmentResource::collection(
+                Department::withCount('users')->orderByDesc('users_count')->get()
+            ),
+            'recent' => UserResource::collection(
+                User::with('department')->whereNotNull('last_accessed_at')->latest('last_accessed_at')->limit(8)->get()
+            ),
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response
-     */
-    public function create()
+    /** @return array{key: string, label: string, value: int, icon: string, appearance: Appearance} */
+    private function card(string $key, int $value, string $icon, Appearance $appearance): array
     {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function show($id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function edit($id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     *
-     * @param  int  $id
-     * @return \Illuminate\Http\Response
-     */
-    public function destroy($id)
-    {
-        //
+        return ['key' => $key, 'label' => __("label.{$key}"), 'value' => $value, 'icon' => $icon, 'appearance' => $appearance];
     }
 }

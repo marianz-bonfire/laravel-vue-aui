@@ -29,6 +29,7 @@
 </script>
 
 <style scoped>
+    /* The <svg> is injected via innerHTML and carries no scope attribute, hence ::v-deep. */
     span {
         height: 24px;
         width: 24px;
@@ -39,7 +40,7 @@
         line-height: 1;
     }
 
-    span > svg {
+    span ::v-deep svg {
         height: 24px;
         width: 24px;
         max-height: 100%;
@@ -50,31 +51,31 @@
     }
 
     span[size="xxsmall"],
-    span[size="xxsmall"] > svg {
+    span[size="xxsmall"] ::v-deep svg {
         width: 14px;
         height: 14px;
     }
 
     span[size="xsmall"],
-    span[size="xsmall"] > svg {
+    span[size="xsmall"] ::v-deep svg {
         width: 16px;
         height: 16px;
     }
 
     span[size="small"],
-    span[size="small"] > svg {
+    span[size="small"] ::v-deep svg {
         width: 20px;
         height: 20px;
     }
 
     span[size="large"],
-    span[size="large"] > svg {
+    span[size="large"] ::v-deep svg {
         width: 32px;
         height: 32px;
     }
 
     span[size="xlarge"],
-    span[size="xlarge"] > svg {
+    span[size="xlarge"] ::v-deep svg {
         width: 48px;
         height: 48px;
     }

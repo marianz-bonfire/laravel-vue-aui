@@ -22,7 +22,9 @@
         <slot
           :node="node"
           name="label"
-        />
+        >
+          {{ node.label }}
+        </slot>
       </template>
     </Node>
   </ul>

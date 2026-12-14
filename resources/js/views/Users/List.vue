@@ -1,153 +1,144 @@
 <template>
-    <va-page size="lg">
-        <va-loading v-if="$root.loading" size="lg" color="black" center>
-        </va-loading>
-        <transition-group>
-            <va-page-header key="app-header">
+  <AppPage
+    :title="$t('label.users')"
+    subtitle="Server-side DataTable: search, filters, multi-column sort (Shift+click) and paging run in Laravel."
+    :crumbs="[{ label: $t('label.users') }]"
+  >
+    <template #actions>
+      <va-button type="primary" icon-before="user-plus" @click="openEditor()">New user</va-button>
+      <va-button type="danger" icon-before="trash" :disabled="!selected.length" @click="confirmDeleteSelected">
+        Delete selected ({{ selected.length }})
+      </va-button>
+    </template>
 
-                <div slot="breadcrumb">
-                    <va-breadcrumb separator="»">
-                        <va-breadcrumb-item :to="{ path: '/home' }">Home</va-breadcrumb-item>
-                        <va-breadcrumb-item>Users</va-breadcrumb-item>
-                    </va-breadcrumb>
-                </div>
-                <div slot="subtitle">
-                    <span class="page-subtitle">Users</span>
-                </div>
+    <DataTable
+      ref="table"
+      :columns="columns"
+      :fetch="api.users.page"
+      :default-sort="[{ field: 'last_name', order: 'asc' }]"
+      selectable
+      multi-sort
+      search-placeholder="Search name, username, e-mail or country…"
+      @selection-change="selected = $event"
+      @error="onError"
+    >
+      <template #cell-first_name="{ row }">
+        <span class="user-cell">
+          <Avatar size="small" :avatar="row.avatar_url"/>
+          <a :href="route('users.show', { user: row.id })">{{ row.first_name }}</a>
+        </span>
+      </template>
+      <template #cell-department_id="{ row }">
+        <va-lozenge v-if="row.department" :type="row.department.appearance">{{ row.department.name }}</va-lozenge>
+      </template>
+      <template #cell-status="{ row }">
+        <Toggle :value="row.status" @input="setStatus(row, $event)"/>
+      </template>
+      <template #cell-actions="{ row }">
+        <va-button size="sm" icon-before="pen" @click="openEditor(row)">Edit</va-button>
+      </template>
+      <template #empty>
+        <NoData/>
+      </template>
+    </DataTable>
 
-                <div slot="actions">
-                    <va-button type="danger">
-                        <va-icon type="add" icon-style="regular" margin="0 7px 0 0"></va-icon>
-                        Add
-                    </va-button>
-                    <va-button type="default">
-                        <va-icon type="edit" icon-style="regular" margin="0 7px 0 0"></va-icon>
-                        Edit
-                    </va-button>
-                    <va-button round type="help"><va-icon type="question-circle" /></va-button>
-                    <va-button round type="default"><va-icon type="filter" /></va-button>
-                    <va-button type="subtle" round>
-                        <va-icon type="star"></va-icon>
-                    </va-button>
-                </div>
-
-            </va-page-header>
-            <div class="module-container" key="app-container">
-                
-            </div>
-        </transition-group>
-    </va-page>
+    <CrudModal
+      v-if="editing"
+      entity="user"
+      :fields="fields"
+      :value="editing.row"
+      :defaults="{ status: true }"
+      :save="saveEntity"
+      width="640px"
+      @close="editing = null"
+    />
+  </AppPage>
 </template>
 
 <script>
+import api, { route } from '../../api';
+import AppPage from '../../components/Page/AppPage.vue';
+import CrudModal from '../../components/Crud/CrudModal.vue';
+import { crud } from '../../mixins/crud';
+import { withLookups } from '../../stores/lookups';
+import { errorMessage, formatDate } from '../../utils/format';
+import { userFields } from './fields';
 
 export default {
-    components: {
-    },
+    components: { AppPage, CrudModal },
+    mixins: [withLookups, crud({ client: api.users, title: u => u.name, refreshLookups: true })],
     data() {
         return {
-            columns: [
-                {
-                    label: 'Name',
-                    field: 'name',
-                    filterOptions: {
-                        styleClass: 'class1', // class to be added to the parent th element
-                        enabled: true, // enable filter for this column
-                        placeholder: 'Filter name', // placeholder for filter input
-                        filterValue: '', // initial populated value for this filter
-                        filterDropdownItems: [], // dropdown (with selected values) instead of text input
-                     //   filterFn: this.columnFilterFn, //custom filter function that
-                        trigger: 'enter', //only trigger on enter not on keyup 
-                    },
-                },
-                {
-                    label: 'Age',
-                    field: 'age',
-                    type: 'number',
-                },
-                {
-                    label: 'Created On',
-                    field: 'createdAt',
-                    type: 'date',
-                    dateInputFormat: 'yyyy-MM-dd',
-                    dateOutputFormat: 'MMM do yy',
-                },
-                {
-                    label: 'Percent',
-                    field: 'score',
-                    type: 'percentage',
-                },
-            ],
-            rows: [
-                { id: 1, name: "John", age: 20, createdAt: '2011-10-31', score: 0.03343 },
-                { id: 2, name: "Jane", age: 24, createdAt: '2011-10-31', score: 0.03343 },
-                { id: 3, name: "Susan", age: 16, createdAt: '2011-10-30', score: 0.03343 },
-                { id: 4, name: "Chris", age: 55, createdAt: '2011-10-11', score: 0.03343 },
-                { id: 5, name: "Dan", age: 40, createdAt: '2011-10-21', score: 0.03343 },
-                { id: 6, name: "John", age: 20, createdAt: '2011-10-31', score: 0.03343 },
-            ],
-            paginationOptions: {
-                enabled: true,
-                mode: 'records',
-                perPage: 5,
-                position: 'bottom',
-                perPageDropdown: [3, 7, 9],
-                dropdownAllowAll: false,
-                jumpFirstOrLast: true,
-                firstLabel: 'First Page',
-                lastLabel: 'Last Page',
-                nextLabel: 'next',
-                prevLabel: 'prev',
-                rowsPerPageLabel: 'Rows per page',
-                ofLabel: 'of',
-                pageLabel: 'page', // for 'pages' mode
-                allLabel: 'All',
-                infoFn: (params) => `my own page ${params.firstRecordOnPage}`,
-            },
-        }
+            api,
+            selected: [],
+        };
     },
-    mounted() {
-        $('.dropdown-toggle').dropdown();
-
-        $('.btn-popover').popover({
-            trigger: 'focus'
-        });
+    computed: {
+        columns() {
+            const { genders, statuses, departments } = this.lookups;
+            return [
+                { field: 'id', label: 'ID', sortable: true, width: '70px' },
+                { field: 'first_name', label: 'First name', sortable: true, filter: { type: 'text' } },
+                { field: 'last_name', label: 'Last name', sortable: true, filter: { type: 'text' } },
+                { field: 'username', label: 'Username', sortable: true, filter: { type: 'text' }, hidden: true },
+                { field: 'email', label: 'E-mail', sortable: true, filter: { type: 'text' } },
+                { field: 'gender', label: 'Gender', sortable: true, filter: { type: 'select', options: genders } },
+                { field: 'country', label: 'Country', sortable: true, filter: { type: 'text' }, hidden: true },
+                { field: 'department_id', label: 'Department', filter: { type: 'select', options: departments } },
+                { field: 'status', label: 'Active', sortable: true, align: 'center', filter: { type: 'select', options: statuses } },
+                { field: 'last_accessed_at', label: 'Last accessed', sortable: true, format: formatDate, filter: { type: 'date' } },
+                { field: 'actions', label: '', align: 'right' },
+            ];
+        },
+        fields() {
+            return userFields(this.lookups);
+        },
     },
     methods: {
-        onSelectAll(params) {
-            // params.selected - whether the select-all checkbox is checked or unchecked
-            // params.selectedRows - all rows that are selected (this page)
-            console.log(params);
-        }
+        route,
+        /** crud mixin hook */
+        afterChange() {
+            return this.$refs.table.reload();
+        },
+        async setStatus(row, status) {
+            const previous = row.status;
+            row.status = status;
+            try {
+                await api.users.update(row.id, { status });
+            } catch (e) {
+                row.status = previous;
+                this.onError(e);
+            }
+        },
+        confirmDeleteSelected() {
+            this.VaModal.confirm({
+                title: `Delete ${this.selected.length} user(s)?`,
+                message: 'This cannot be undone. Your own account is skipped.',
+                type: 'danger',
+                onConfirm: this.deleteSelected,
+            });
+        },
+        async deleteSelected() {
+            try {
+                const { deleted } = await api.users.removeMany(this.selected.map(u => u.id));
+                this.$refs.table.clearSelection();
+                await this.$refs.table.reload();
+                this.notification.success({ title: 'Deleted', message: `${deleted} user(s) deleted.`, duration: 3000 });
+            } catch (e) {
+                this.onError(e);
+            }
+        },
+        onError(error) {
+            this.notification.danger({ title: 'Error', message: errorMessage(error), duration: 4000 });
+        },
     },
-    watch: {
-
-    }
-}
+};
 </script>
 
-<style lang="scss" scoped>
-@import "resources/sass/_variables.scss";
-
-.employee-profile {
-    display: flex;
+<style scoped>
+.user-cell {
+    display: inline-flex;
     align-items: center;
-
-    img {
-        width: 30px;
-        height: 30px;
-    }
-}
-
-.employee-image {
-    border: 1px $line-color solid;
-    width: 150px;
-    height: 150px;
-
-    img {
-        width: 150px;
-        height: 150px;
-        padding: 5px;
-    }
+    gap: 8px;
 }
 </style>

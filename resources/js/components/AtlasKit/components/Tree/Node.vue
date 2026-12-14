@@ -16,7 +16,10 @@
       >
         <ChevronRightIcon/>
       </div>
-      <slot name="label">
+      <slot
+        name="label"
+        :node="node"
+      >
         {{ node.label }}
       </slot>
     </Label>
@@ -46,7 +49,9 @@
           <slot
             :node="node"
             name="label"
-          />
+          >
+            {{ node.label }}
+          </slot>
         </template>
       </Node>
     </ul>

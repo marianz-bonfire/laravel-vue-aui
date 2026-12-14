@@ -1,6 +1,7 @@
 <template>
   <tr
     class="table-row"
+    :clickable="clickable"
     @click="onClick"
   >
     <TableRowCell
@@ -10,16 +11,16 @@
       :sticky-left="stickyLeft && index === 0"
       :sticky-right="stickyRight && index === (columns.length - 1)"
     >
-      <slot
-        slot-scope="props"
-        :name="column.id"
-        :row="row"
-        v-bind="props"
+      <template
+        v-if="$scopedSlots[column.id]"
+        #default="props"
       >
-        <span class="table-row-cell-value">
-          {{ row[column.id] }}
-        </span>
-      </slot>
+        <slot
+          :name="column.id"
+          :row="row"
+          v-bind="props"
+        />
+      </template>
     </TableRowCell>
   </tr>
 </template>
@@ -47,7 +48,7 @@
                 type: Boolean,
                 default: false
             },
-            isActiveRow: {
+            clickable: {
                 type: Boolean,
                 default: false
             }
@@ -67,5 +68,9 @@
 
     .table-row:hover > .table-row-cell {
         background-color: var(--ds-surface-hovered, rgb(250, 251, 252));
+    }
+
+    .table-row[clickable] > .table-row-cell {
+        cursor: pointer;
     }
 </style>
