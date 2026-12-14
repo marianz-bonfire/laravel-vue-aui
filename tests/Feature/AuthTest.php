@@ -12,7 +12,8 @@ class AuthTest extends TestCase
 
     public function test_login_with_username_or_email(): void
     {
-        $user = User::factory()->create(['username' => 'jane', 'email' => 'jane@example.com']);
+        // status pinned: the factory makes 20% of users inactive, who cannot sign in.
+        $user = User::factory()->create(['username' => 'jane', 'email' => 'jane@example.com', 'status' => true]);
 
         $this->postJson('/login', ['username' => 'jane', 'password' => 'password'])
             ->assertOk()->assertJsonPath('redirect', route('dashboard'));

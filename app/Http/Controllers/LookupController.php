@@ -4,8 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Enums\Appearance;
 use App\Models\Department;
+use App\Models\Issue;
+use App\Models\IssuePriority;
+use App\Models\IssueStatus;
 use App\Models\Level;
 use App\Models\Position;
+use App\Models\Project;
+use App\Models\Space;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 
@@ -35,6 +40,17 @@ class LookupController extends Controller
                 ['value' => true, 'label' => __('label.active')],
                 ['value' => false, 'label' => __('label.inactive')],
             ],
+            'spaces' => Space::orderBy('name')->get()
+                ->map(fn (Space $s) => ['value' => $s->id, 'label' => $s->name, 'appearance' => $s->appearance, 'key' => $s->key, 'url' => route('spaces.show', $s, absolute: false)]),
+            'projects' => Project::orderBy('name')->get()
+                ->map(fn (Project $p) => ['value' => $p->id, 'label' => $p->name, 'appearance' => $p->appearance, 'key' => $p->key, 'url' => route('projects.show', $p, absolute: false)]),
+            'issue_statuses' => IssueStatus::orderBy('position')->get()
+                ->map(fn (IssueStatus $s) => ['value' => $s->id, 'label' => $s->name, 'appearance' => $s->appearance, 'is_done' => $s->is_done]),
+            'issue_priorities' => IssuePriority::orderByDesc('rank')->get()
+                ->map(fn (IssuePriority $p) => ['value' => $p->id, 'label' => $p->name, 'icon' => $p->icon, 'color' => $p->color]),
+            // Labels are free-form tags on issues: the options are whatever is in use.
+            'labels' => Issue::whereNotNull('labels')->pluck('labels')->flatten()->unique()->sort()->values()
+                ->map(fn (string $label) => ['value' => $label, 'label' => $label]),
         ]);
     }
 }

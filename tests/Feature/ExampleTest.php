@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\Issue;
+use App\Models\Page;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Routing\Route;
@@ -28,7 +30,19 @@ class ExampleTest extends TestCase
 
     public function test_every_page_renders_for_a_signed_in_user(): void
     {
-        $user = User::factory()->create();
+        $this->seed();
+        $user = User::firstOrFail();
+        $page = Page::whereNotNull('parent_id')->firstOrFail();
+        $issue = Issue::firstOrFail();
+
+        // Parameters for the pages that need a record.
+        $parameters = [
+            'users.show' => ['user' => $user],
+            'spaces.show' => ['space' => $page->space],
+            'pages.show' => ['space' => $page->space, 'page' => $page],
+            'projects.show' => ['project' => $issue->project],
+            'issues.show' => ['project' => $issue->project, 'number' => $issue->number],
+        ];
 
         // Every named GET page (not the JSON API), so new pages are covered automatically.
         $pages = collect(Router::getRoutes()->getRoutesByName())
@@ -42,9 +56,14 @@ class ExampleTest extends TestCase
         $this->assertNotEmpty($pages);
 
         foreach ($pages as $name) {
-            $url = route($name, $name === 'users.show' ? ['user' => $user] : []);
-            $this->actingAs($user)->get($url)->assertOk();
+            $response = $this->actingAs($user)->get(route($name, $parameters[$name] ?? []));
+            // A space opens on its home page.
+            $name === 'spaces.show' ? $response->assertRedirect() : $response->assertOk();
         }
+
+        $this->actingAs($user)->get(route('pages.show', ['space' => $page->space, 'page' => $page]))
+            ->assertSee($page->title)->assertSee('docs-page', false);
+        $this->get(route('issues.show', ['project' => $issue->project, 'number' => 999]))->assertNotFound();
     }
 
     public function test_frontend_context_publishes_routes_and_navigation(): void

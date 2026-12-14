@@ -60,5 +60,7 @@ class DatabaseSeeder extends Seeder
             $user->position_id = $position->id;
             $user->save();
         });
+
+        $this->call(WorkspaceSeeder::class);
     }
 }

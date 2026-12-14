@@ -315,7 +315,13 @@ export default {
             "organization": "Organization",
             "recent_devices": "Recent Devices",
             "security": "Security",
-            "settings": "Settings"
+            "settings": "Settings",
+            "knowledge_base": "Knowledge base",
+            "priorities": "Priorities",
+            "projects": "Projects",
+            "spaces": "Spaces",
+            "statuses": "Statuses",
+            "work_items": "Work items"
         },
         "message": {
             "delete_subscription": "Are you sure you want to delete this subscription?",

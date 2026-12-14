@@ -7,8 +7,22 @@
       :errors="errors[field.key] || []"
       :class="{ 'crud-wide': field.wide }"
     >
+      <MarkdownEditor
+        v-if="field.type === 'markdown'"
+        v-model="form[field.key]"
+        :rows="field.rows || 6"
+        :label="field.label"
+        :placeholder="field.placeholder"
+        :invalid="!!errors[field.key]"
+      />
+      <PersonPicker
+        v-else-if="field.type === 'person'"
+        v-model="form[field.key]"
+        :person="field.person ? field.person(source) : null"
+        :placeholder="field.placeholder || 'Search people…'"
+      />
       <TextArea
-        v-if="field.type === 'textarea'"
+        v-else-if="field.type === 'textarea'"
         v-model="form[field.key]"
         :placeholder="field.placeholder"
         :is-invalid="!!errors[field.key]"
@@ -22,7 +36,7 @@
         no-uncheck
       >
         <template v-if="field.type === 'appearance'" #item="{ item }">
-          <va-lozenge :type="item.value">{{ item.label }}</va-lozenge>
+          <va-lozenge v-if="item" :type="item.value">{{ item.label }}</va-lozenge>
         </template>
       </va-select>
       <label v-else-if="field.type === 'toggle'" class="inline">
@@ -42,19 +56,25 @@
 </template>
 
 <script>
+import MarkdownEditor from '../Markdown/MarkdownEditor.vue';
+import PersonPicker from './PersonPicker.vue';
+
 /**
  * Renders a field schema as an AtlasKit form grid. Used by CrudModal and by inline forms (settings).
  *
  * fields: [{
- *   key, label, type?: 'text'|'email'|'password'|'number'|'textarea'|'select'|'appearance'|'toggle',
+ *   key, label, type?: 'text'|'email'|'password'|'number'|'date'|'color'|'textarea'|'markdown'|'select'|'appearance'|'toggle'|'person',
  *   options?: Option[] | ((form) => Option[]),   // select options, usually from the lookups store
- *   required?, placeholder?, wide?, createOnly?, on?/off? (toggle labels)
+ *   required?, placeholder?, wide?, createOnly?, on?/off? (toggle labels), rows? (markdown),
+ *   person?: (source) => Person|null   // person: the current user shown before searching
  * }]
  * `form` is the caller's reactive object; inputs write into it directly.
  */
 export default {
     name: 'CrudForm',
+    components: { MarkdownEditor, PersonPicker },
     props: {
+        source: { type: Object, default: null },
         fields: { type: Array, required: true },
         form: { type: Object, required: true },
         errors: { type: Object, default: () => ({}) },

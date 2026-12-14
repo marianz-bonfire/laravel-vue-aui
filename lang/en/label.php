@@ -297,4 +297,10 @@ return [
     'recent_devices' => 'Recent Devices',
     'security' => 'Security',
     'settings' => 'Settings',
+    'knowledge_base' => 'Knowledge base',
+    'priorities' => 'Priorities',
+    'projects' => 'Projects',
+    'spaces' => 'Spaces',
+    'statuses' => 'Statuses',
+    'work_items' => 'Work items',
 ];

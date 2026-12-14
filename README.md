@@ -41,14 +41,14 @@ The front end has no hardcoded URLs, menus, option lists or entity shapes. The b
 | Concern | Single source | Reaches Vue through |
 | --- | --- | --- |
 | URLs | Named routes in `routes/web.php` | `window.App.routes` → `route('api.users.update', { user: 5 })` in `resources/js/api.js` (throws on unknown names or missing parameters) |
-| Menus (minibar, sidebar, settings tabs, quick nav) | `config/navigation.php` (route names + translation keys) | `window.App.navigation`, resolved with labels, URLs and an `active` flag by `App\Support\FrontendContext` |
+| Menus (minibar, sidebar, settings tabs, admin settings areas, quick nav) | `config/navigation.php` (route names + translation keys) | `window.App.navigation`, resolved with labels, URLs and an `active` flag by `App\Support\FrontendContext` |
 | App name, version, signed-in user | `config/app.php`, `UserResource` | `window.App` |
-| Select options (departments, positions, levels, genders, countries, statuses, appearances) | The database and `App\Enums\Appearance` | `GET /api/lookups` → shared reactive store `resources/js/stores/lookups.js` |
+| Select options (departments, positions, levels, genders, countries, statuses, appearances, spaces, projects, issue statuses and priorities, labels) | The database and `App\Enums\Appearance` | `GET /api/lookups` → shared reactive store `resources/js/stores/lookups.js` |
 | Entity shapes | `app/Http/Resources/*` | JSDoc typedefs in `resources/js/api.js` (add `// @ts-check` for editor type checking) |
 | Validation | `app/Http/Requests/*` | 422 responses shown per field by `CrudForm` |
 | Labels | `lang/en/*.php` | vue-i18n (`$t('label.users')`) |
 
-Departments, positions and levels are database tables with full CRUD, not enums, so you can add new ones from the UI. Only the visual `Appearance` (lozenge/button color) is an enum, because it has to match the component library's variants.
+Departments, positions, levels, spaces, projects, issue statuses and issue priorities are database tables with full CRUD, not enums, so you can add new ones from the UI. Only the visual `Appearance` (lozenge/button color) is an enum, because it has to match the component library's variants.
 
 ### Front-end building blocks
 
@@ -57,6 +57,11 @@ Departments, positions and levels are database tables with full CRUD, not enums,
 * `components/Crud/CrudForm.vue` + `CrudModal.vue`: schema-driven forms. The same user schema (`views/Users/fields.js`) drives the Users create/edit modal, the user detail page and the Profile settings page.
 * `mixins/crud.js`: shared create/edit/delete flow (confirm dialog, notifications, refreshing lookups).
 * `components/Page/AppPage.vue`, `components/LinkButton.vue`: page shell with breadcrumbs, and a navigating vue-atlas button.
+* `components/Page/AppCard.vue`: the one card style (border, header, padding variants).
+* `components/Page/SidePanelLayout.vue`: product layout with a side panel (context header, navigation, footer) next to the content; used by the docs, project, issue and admin settings pages.
+* `components/Comments/CommentThread.vue`: comments for any commentable entity (pages and issues share one `comments` table and one endpoint).
+* `components/Markdown`: a safe Markdown renderer (escapes first; code blocks with line numbers, tables, lists) and an editor with preview.
+* `views/entities.js`: form and table schema for spaces, projects, statuses and priorities, shared by the browse pages, admin settings and dialogs.
 
 ### Pages
 
@@ -69,6 +74,9 @@ Departments, positions and levels are database tables with full CRUD, not enums,
 | Positions | AtlasKit Table (sort, sticky header, infinite scroll) with CRUD, plus Levels CRUD |
 | Components | Every vue-atlas and AtlasKit component fed by the API, with a Spotlight tour |
 | Settings | Profile (self-edit), Security (password change, signs out other sessions), Recent devices (list and revoke sessions) |
+| Spaces / docs | Knowledge base: page tree, Markdown pages with code blocks, edit, child pages, move, delete, likes and comments |
+| Projects / issues | Issue list with quick views (open, mine, by status) and filters; issue view with inline-editable status, assignee, priority, labels, due date and estimate, watchers and comments |
+| Admin settings | Switchable settings areas with CRUD for statuses, priorities, projects and spaces, record shortcuts and an Invite people dialog |
 
 ## Upgrade notes (from Laravel 5.8 / Vue 2.6 / Laravel Mix)
 
@@ -96,3 +104,7 @@ Departments, positions and levels are database tables with full CRUD, not enums,
 | ![Positions](public/images/screenshots/positions.png) | ![User detail](public/images/screenshots/user-detail.png) |
 | **Component gallery** | **Recent devices** |
 | ![Components](public/images/screenshots/gallery-0.png) | ![Recent devices](public/images/screenshots/settings-devices.png) |
+| **Docs page** | **Issue view** |
+| ![Docs page](public/images/screenshots/docs-page.png) | ![Issue view](public/images/screenshots/issue.png) |
+| **Project issues** | **Admin settings** |
+| ![Project issues](public/images/screenshots/project-issues.png) | ![Admin settings](public/images/screenshots/admin-priorities.png) |

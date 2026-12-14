@@ -15,6 +15,11 @@ const state = Vue.observable(/** @type {import('../api').Lookups & { loaded: boo
     genders: [],
     countries: [],
     statuses: [],
+    spaces: [],
+    projects: [],
+    issue_statuses: [],
+    issue_priorities: [],
+    labels: [],
 }));
 
 /** @type {Promise<void>|null} */

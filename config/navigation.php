@@ -13,6 +13,7 @@
 |           an entry with "route" navigates directly.
 | bottom:   minibar entries pinned to the bottom.
 | settings: tabs of the settings top bar.
+| admin:    areas of the admin settings panel.
 |
 | "children" lists extra route names that mark an entry active (e.g. a detail page).
 |
@@ -35,11 +36,39 @@ return [
                 ],
             ],
         ],
+        ['label' => 'label.spaces', 'icon' => 'book', 'route' => 'spaces.index', 'children' => ['spaces.show', 'pages.show']],
+        ['label' => 'label.projects', 'icon' => 'tasks', 'route' => 'projects.index', 'children' => ['projects.show', 'issues.show']],
         ['label' => 'label.components', 'icon' => 'th-large', 'route' => 'components'],
     ],
 
     'bottom' => [
+        ['label' => 'label.admin_settings', 'icon' => 'sliders-h', 'route' => 'admin.statuses', 'children' => ['admin.priorities', 'admin.projects', 'admin.spaces']],
         ['label' => 'label.settings', 'icon' => 'cog', 'route' => 'settings.profile'],
+    ],
+
+    /*
+    | Admin settings areas (the "Switch settings" select). "records" names a lookups list
+    | (/api/lookups) whose entries are listed under the area's links, e.g. every project.
+    */
+    'admin' => [
+        [
+            'label' => 'label.work_items',
+            'icon' => 'tasks',
+            'records' => 'projects',
+            'items' => [
+                ['label' => 'label.statuses', 'icon' => 'stream', 'route' => 'admin.statuses'],
+                ['label' => 'label.priorities', 'icon' => 'sort-amount-up', 'route' => 'admin.priorities'],
+                ['label' => 'label.projects', 'icon' => 'tasks', 'route' => 'admin.projects'],
+            ],
+        ],
+        [
+            'label' => 'label.knowledge_base',
+            'icon' => 'book',
+            'records' => 'spaces',
+            'items' => [
+                ['label' => 'label.spaces', 'icon' => 'book', 'route' => 'admin.spaces'],
+            ],
+        ],
     ],
 
     'settings' => [

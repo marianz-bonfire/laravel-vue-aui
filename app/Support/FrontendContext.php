@@ -64,14 +64,13 @@ class FrontendContext
                 'active' => in_array($current, $routes, true) || $this->containsActive($item, $current),
                 'items' => isset($item['items']) ? array_map($map, $item['items']) : null,
                 'groups' => isset($item['groups']) ? array_map($map, $item['groups']) : null,
+                'records' => $item['records'] ?? null,
             ], fn ($value) => $value !== null);
         };
 
-        return [
-            'main' => array_map($map, config('navigation.main')),
-            'bottom' => array_map($map, config('navigation.bottom')),
-            'settings' => array_map($map, config('navigation.settings')),
-        ];
+        return collect(['main', 'bottom', 'settings', 'admin'])
+            ->mapWithKeys(fn (string $menu) => [$menu => array_map($map, config("navigation.{$menu}", []))])
+            ->all();
     }
 
     private function containsActive(array $item, ?string $current): bool

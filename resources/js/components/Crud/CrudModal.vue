@@ -8,7 +8,7 @@
     @cancel="$emit('close')"
   >
     <template #content>
-      <CrudForm :fields="visibleFields" :form="form" :errors="errors" :appearances="appearances"/>
+      <CrudForm :fields="visibleFields" :form="form" :errors="errors" :appearances="appearances" :source="value"/>
     </template>
   </Modal>
 </template>

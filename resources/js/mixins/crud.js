@@ -1,4 +1,5 @@
 // @ts-check
+import Vue from 'vue';
 import lookups from '../stores/lookups';
 import { errorMessage } from '../utils/format';
 
@@ -57,6 +58,21 @@ export function crud({ client, title, refreshLookups = false }) {
             },
         },
     };
+}
+
+/**
+ * The same behaviour as a standalone controller, for pages that manage several entities or choose the
+ * entity at runtime. Bind the dialog to `controller.editing` / `controller.saveEntity`; call
+ * `controller.$destroy()` in the page's beforeDestroy.
+ *
+ * @param {Parameters<typeof crud>[0]} options
+ * @param {(entity: any) => any} afterChange  refresh the page's data
+ */
+export function crudController(options, afterChange) {
+    return new Vue({
+        mixins: [crud(options)],
+        methods: { afterChange },
+    });
 }
 
 export default crud;

@@ -14,6 +14,18 @@ export function formatDate(value) {
 }
 
 /**
+ * ISO date/time -> localized date and time ("Dec 14, 2026, 9:30 AM"); empty for null.
+ * @param {string|null|undefined} value
+ */
+export function formatDateTime(value) {
+    if (!value) return '';
+    const date = new Date(value);
+    return Number.isNaN(date.getTime())
+        ? value
+        : date.toLocaleString(undefined, { year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+}
+
+/**
  * Relative time, e.g. "3 days ago".
  * @param {string|null|undefined} value
  */

@@ -89,22 +89,15 @@
 </template>
 
 <script>
-import Vue from 'vue';
 import api from '../../api';
 import AppPage from '../../components/Page/AppPage.vue';
 import CrudModal from '../../components/Crud/CrudModal.vue';
-import { crud } from '../../mixins/crud';
+import { crudController } from '../../mixins/crud';
 import { withLookups } from '../../stores/lookups';
 
 const PAGE = 12;
 
-/** Two entities on one page: each gets its own instance of the shared crud mixin. */
-function crudController(options, afterChange) {
-    return new Vue({
-        mixins: [crud(options)],
-        methods: { afterChange },
-    });
-}
+// Two entities on one page: each gets its own crud controller.
 
 export default {
     components: { AppPage, CrudModal },
