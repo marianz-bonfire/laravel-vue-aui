@@ -32,6 +32,19 @@ body {
     max-height: 1500px !important;
 }
 
+// vue-atlas spreads menu links with space-between, pushing the label away from its icon.
+// (:not(.va-btn) only lifts specificity above vue-atlas' rule, which loads later.)
+.va-dropdown-con ul.va-dropdown-menu li > a:not(.va-btn) {
+    justify-content: flex-start;
+    align-items: center;
+
+    > i:first-child {
+        flex: 0 0 1.25em;
+        text-align: center;
+        top: 0;
+    }
+}
+
 // Small layout helpers used by the sample pages
 .stack {
     display: flex;

@@ -63,7 +63,7 @@
     </div>
 
     <!-- Table -->
-    <div class="dt-scroll">
+    <div ref="scroll" :class="['dt-scroll', { 'dt-scroll-x': overflowing }]">
       <va-table :hover="true" size="lg" class="dt-table">
         <table>
           <thead>
@@ -269,6 +269,7 @@ export default {
             serverTotal: 0,
             fetching: false,
             requestId: 0,
+            overflowing: false,
         };
     },
     computed: {
@@ -412,11 +413,21 @@ export default {
     },
     mounted() {
         this.load();
+        // Scroll horizontally only when the table is really wider than its box: an
+        // overflow container would otherwise clip the filter/cell dropdown menus.
+        this.resizeObserver = new ResizeObserver(this.measureOverflow);
+        this.resizeObserver.observe(this.$refs.scroll);
+        this.resizeObserver.observe(this.$refs.scroll.querySelector('table'));
     },
     beforeDestroy() {
         this.loadDebounced.cancel();
+        this.resizeObserver.disconnect();
     },
     methods: {
+        measureOverflow() {
+            const box = this.$refs.scroll;
+            this.overflowing = box.querySelector('table').scrollWidth > box.clientWidth + 1;
+        },
         initialFilters() {
             return Object.fromEntries(this.columns.filter(c => c.filter)
                 .map(c => [c.field, c.filter.type === 'select' && c.filter.multiple !== false ? [] : '']));
@@ -575,8 +586,11 @@ export default {
 
 .dt-scroll {
     position: relative;
-    overflow-x: auto;
     min-height: 120px;
+}
+
+.dt-scroll-x {
+    overflow-x: auto;
 }
 
 .dt-table {

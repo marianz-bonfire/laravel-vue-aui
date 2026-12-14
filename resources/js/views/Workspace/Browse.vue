@@ -138,10 +138,18 @@ export default {
     width: 100%;
 }
 
-.browse-link,
-.browse-link:hover {
+/* vue-atlas colours and underlines every `.va-page-container a:link:not(.va-btn)`
+   (plus :hover); the card link must out-rank it in every state. */
+.browse-grid a.browse-link:not(.va-btn),
+.browse-grid a.browse-link:not(.va-btn):link,
+.browse-grid a.browse-link:not(.va-btn):visited,
+.browse-grid a.browse-link:not(.va-btn):link:hover,
+.browse-grid a.browse-link:not(.va-btn):visited:hover,
+.browse-grid a.browse-link:not(.va-btn):focus {
+    display: block;
     color: inherit;
     text-decoration: none;
+    outline: none;
 }
 
 .browse-card {

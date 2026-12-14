@@ -9,6 +9,7 @@
     >
       <PositionerAbsolute :width="width">
         <form
+          ref="form"
           class="modal-container"
           novalidate
           @submit.prevent="onSubmit"
@@ -103,8 +104,17 @@
         beforeMount() {
             document.addEventListener('keyup', this.onEsc);
         },
+        mounted() {
+            // Buttons without a type default to "submit" inside a <form>, so any
+            // third-party trigger (vue-atlas select/dropdown buttons) would submit
+            // the dialog. Only the footer's explicit type="submit" may submit.
+            this.neutralizeButtons();
+            this.observer = new MutationObserver(this.neutralizeButtons);
+            this.observer.observe(this.$refs.form, { childList: true, subtree: true });
+        },
         beforeDestroy() {
             document.removeEventListener('keyup', this.onEsc);
+            if (this.observer) this.observer.disconnect();
         },
         methods: {
             onEsc(e) {
@@ -115,7 +125,13 @@
             onCancel() {
                 this.$emit('cancel');
             },
-            onSubmit() {
+            neutralizeButtons() {
+                this.$refs.form.querySelectorAll('button:not([type])')
+                    .forEach(button => button.setAttribute('type', 'button'));
+            },
+            onSubmit(event) {
+                const submitter = event && event.submitter;
+                if (submitter && submitter.getAttribute('type') !== 'submit') return;
                 this.$emit('submit');
             }
         }
